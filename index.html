@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>내 진짜 시급 &amp; 시간 가치 계산기 — divfire</title>
+<meta name="description" content="연봉·실수령·야근·출퇴근·직장 지출까지 넣어 내 진짜 시급을 계산하고, 소비를 내 인생의 시간으로 환산해 보세요. 무료 · 광고 없음 · 설치 없음.">
+<meta name="theme-color" content="#05110E">
+<meta property="og:title" content="내 진짜 시급은 얼마일까 — divfire 시간 가치 계산기">
+<meta property="og:description" content="연봉을 12로 나눈 숫자는 시급이 아닙니다. 진짜 시급 계산 · 소비의 시간 환산 · 시간 해방 시뮬레이터.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://divfire-official.github.io/divfire-salary-check/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305110E'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%234FE0A8' stroke-width='4'/%3E%3Cpath d='M32 21v11l8 5' fill='none' stroke='%23D9F36E' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#05110E;
+    --card:#0C1F1A;
+    --card-2:#0F261F;
+    --mint:#4FE0A8;
+    --mint-2:#2EC99A;
+    --mint-soft:#C7F8E6;
+    --lime:#D9F36E;
+    --coral:#FF8A70;
+    --line:rgba(79,224,168,.16);
+    --line-2:rgba(255,255,255,.07);
+    --ink:#EDF5F1;
+    --muted:#96ADA4;
+    --muted-2:#6B8279;
+    --radius:18px;
+    --font:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(900px 520px at 82% -8%, rgba(79,224,168,.12), transparent 62%),
+      radial-gradient(720px 480px at -10% 14%, rgba(46,160,190,.10), transparent 60%),
+      linear-gradient(180deg,#06140F 0%, var(--bg) 40%);
+    background-color:var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.6;
+    letter-spacing:-0.01em;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,ul{margin:0}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+  .num,input{font-variant-numeric:tabular-nums}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid rgba(79,224,168,.65);outline-offset:2px}
+
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:50;background:rgba(5,17,14,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(79,224,168,.10)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .brand{display:flex;align-items:baseline;gap:8px;font-weight:800;letter-spacing:.02em}
+  .brand b{font-size:19px;color:var(--mint-soft)}
+  .brand span{font-size:11px;color:var(--muted-2);letter-spacing:.06em;white-space:nowrap}
+  @media(max-width:520px){.brand span{display:none}}
+  .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.02)}
+  .lang button{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .lang button[aria-pressed="true"]{background:var(--mint);color:#04211A}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 26px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mint);opacity:.9}
+  .hero h1{margin-top:14px;font-size:clamp(30px,6.4vw,54px);line-height:1.16;font-weight:800;letter-spacing:-0.03em}
+  .hero h1 em{font-style:normal;color:var(--mint-soft);
+    background:linear-gradient(180deg,transparent 76%,rgba(79,224,168,.22) 76%,rgba(79,224,168,.22) 94%,transparent 94%);
+    padding-bottom:2px}
+  .lede{margin-top:18px;max-width:640px;color:var(--muted);font-size:15.5px}
+  .lede strong{color:var(--ink);font-weight:700}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:11px 16px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.02);color:var(--muted);font-size:13.5px;font-weight:700;transition:.18s}
+  .tabs button .n{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted-2)}
+  .tabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(79,224,168,.18),rgba(79,224,168,.05));border-color:rgba(79,224,168,.5);color:var(--mint-soft)}
+  .tabs button[aria-selected="true"] .n{color:var(--mint)}
+
+  /* ---------- panels & cards ---------- */
+  .panel{display:none;padding:18px 0 10px;animation:fade .28s ease}
+  .panel[data-active="true"]{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 20px 48px -30px rgba(0,0,0,.9)}
+
+  /* verdict */
+  .verdict{padding:22px 22px 20px;position:relative;overflow:hidden;border-left:2px solid var(--mint)}
+  .verdict::after{content:"";position:absolute;inset:auto -20% -70% 40%;height:180px;background:radial-gradient(closest-side,rgba(79,224,168,.14),transparent);pointer-events:none}
+  .vlabel{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);opacity:.9}
+  .vmain{margin-top:10px;font-size:clamp(20px,3.6vw,30px);line-height:1.3;font-weight:800;letter-spacing:-0.02em;overflow-wrap:anywhere}
+  .vmain b{color:var(--mint-soft)}
+  .vsub{margin-top:10px;color:var(--muted);font-size:14px;max-width:780px;overflow-wrap:anywhere}
+  .vsub b{color:var(--ink);font-weight:700}
+
+  /* layout */
+  .layout{display:grid;gap:16px;margin-top:16px}
+  @media(min-width:900px){
+    .layout{grid-template-columns:352px minmax(0,1fr);grid-template-areas:"inputs viz";align-items:start}
+    .layout .inputs{grid-area:inputs}
+    .layout .viz{grid-area:viz}
+  }
+
+  /* inputs */
+  .inputs{padding:18px}
+  .inputs h2{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+  .field{padding:11px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .field:first-of-type{border-top:0;padding-top:2px}
+  .field[hidden]{display:none}
+  .field-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .field label,.field .flabel{font-size:13.5px;font-weight:600;color:var(--muted);flex:1 1 auto;min-width:0}
+  .field .out{font-size:14px;font-weight:800;color:var(--mint-soft);letter-spacing:-0.01em;white-space:nowrap}
+  .field .val{display:flex;align-items:baseline;gap:3px}
+  .val .cur{font-style:normal;font-size:12.5px;font-weight:800;color:var(--muted-2)}
+  .val input[type="text"]{
+    width:12ch;max-width:100%;text-align:right;background:transparent;border:0;border-bottom:1px dashed rgba(79,224,168,.32);
+    color:var(--mint-soft);font-size:16px;font-weight:800;padding:2px 3px;border-radius:0;letter-spacing:-0.01em;
+  }
+  .val input[type="text"]:focus{outline:none;border-bottom-color:var(--mint);background:rgba(79,224,168,.06)}
+  .val input[type="text"]::placeholder{color:var(--muted-2);font-weight:600}
+  .hint{font-size:11.5px;color:var(--muted-2);margin-top:4px;line-height:1.5}
+
+  .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line-2);border-radius:10px;background:rgba(255,255,255,.025)}
+  .seg button{padding:6px 11px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;transition:.16s}
+  .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--mint),var(--mint-2));color:#04211A}
+  .seg.wide{display:flex;width:100%;margin-top:8px}
+  .seg.wide button{flex:1 1 0;padding:8px 6px;font-size:12px;line-height:1.3;white-space:normal}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.02);font-size:11.5px;font-weight:600;color:var(--muted);transition:.16s}
+  .chip b{color:var(--mint-soft);font-weight:800}
+  .chip:hover{border-color:rgba(79,224,168,.4);color:var(--ink)}
+  .chip.is-active{border-color:rgba(79,224,168,.55);background:rgba(79,224,168,.13);color:var(--mint-soft)}
+
+  .field input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:6px 0 0;background:transparent;cursor:pointer}
+  .field input[type="range"]::-webkit-slider-runnable-track{height:4px;border-radius:99px;
+    background:linear-gradient(90deg,var(--mint) 0 var(--p,0%),rgba(255,255,255,.10) var(--p,0%) 100%)}
+  .field input[type="range"]::-moz-range-track{height:4px;border-radius:99px;
+    background:linear-gradient(90deg,var(--mint) 0 var(--p,0%),rgba(255,255,255,.10) var(--p,0%) 100%)}
+  .field input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--mint-soft);border:2px solid var(--mint);box-shadow:0 0 0 4px rgba(79,224,168,.15)}
+  .field input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--mint-soft);border:2px solid var(--mint);box-shadow:0 0 0 4px rgba(79,224,168,.15)}
+  .field input[type="range"]:focus-visible{outline:2px solid rgba(79,224,168,.55);outline-offset:4px;border-radius:99px}
+
+  /* viz */
+  .viz{padding:18px 18px 16px}
+  .viz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .viz-head h2{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-0.01em}
+
+  /* compare bars */
+  .bars{display:grid;gap:12px}
+  .bar-item{display:grid;gap:6px}
+  .bar-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .bar-label{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .bar-val{font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .bar-delta{font-size:11.5px;font-weight:800;color:var(--coral);margin-left:6px}
+  .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden}
+  .bar > span{display:block;height:100%;border-radius:99px;transition:width .25s ease}
+  .bar.gross > span{background:linear-gradient(90deg,#4E6B64,#7E9C94)}
+  .bar.net > span{background:linear-gradient(90deg,#1F9E8C,#4AD1B4)}
+  .bar.true > span{background:linear-gradient(90deg,var(--mint),var(--lime))}
+
+  /* week block */
+  .week-block{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)}
+  .week-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .week-pct{color:var(--coral);font-weight:800;font-size:13.5px}
+  .week-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.05);margin-top:8px}
+  .week-bar span{display:block;height:100%}
+  .w-work{background:linear-gradient(90deg,var(--mint),var(--lime))}
+  .w-commute{background:repeating-linear-gradient(135deg,#FF8A70 0 4px,#C25E49 4px 8px)}
+  .w-rest{background:rgba(255,255,255,.07)}
+  .week-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:var(--muted-2)}
+  .week-legend b{color:var(--ink);font-weight:700}
+  .week-legend .sw{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .week-legend .sw.work{background:linear-gradient(90deg,var(--mint),var(--lime))}
+  .week-legend .sw.commute{background:repeating-linear-gradient(135deg,#FF8A70 0 2px,#C25E49 2px 4px)}
+  .week-legend .sw.rest{background:rgba(255,255,255,.14)}
+  .week-note{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .week-note b{color:var(--coral);font-weight:800}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  @media(min-width:640px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .metric{padding:12px;border:1px solid var(--line-2);border-radius:12px;background:rgba(255,255,255,.02);min-width:0}
+  .metric .k{font-size:11px;color:var(--muted-2);font-weight:700;letter-spacing:.02em;line-height:1.4}
+  .metric .v{margin-top:4px;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;overflow-wrap:anywhere}
+  .metric .v.mint{color:var(--mint-soft)}
+  .metric .v.coral{color:var(--coral)}
+  .metric .s{font-size:11px;color:var(--muted-2);margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+  .assume{margin-top:14px;font-size:11.5px;color:var(--muted-2);line-height:1.6}
+
+  /* spend tab : 24h bar */
+  .daywrap{margin-top:2px}
+  .day-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .day-pct{color:var(--mint-soft);font-weight:800;font-size:14px}
+  .daybar{height:26px;border-radius:10px;background:rgba(255,255,255,.04);overflow:hidden;margin-top:10px;border:1px solid var(--line-2)}
+  .dayfill{height:100%;width:0;border-radius:9px 0 0 9px;background:linear-gradient(90deg,var(--mint),var(--lime));transition:width .25s ease}
+  .dayticks{display:flex;justify-content:space-between;font-size:10px;color:var(--muted-2);margin-top:4px;padding:0 2px}
+  .day-note{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  .day-note b{color:var(--mint-soft);font-weight:800}
+
+  /* free tab : meter + grid */
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .meter-top b{color:var(--mint-soft);font-size:14px;font-weight:800}
+  .meter{height:10px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;margin-top:8px}
+  .meter > span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--lime));transition:width .25s ease}
+  .gridwrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)}
+  .grid-top{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .grid-legend{font-size:11.5px;color:var(--muted-2);font-weight:600}
+  .grid-legend b{color:var(--mint-soft);font-weight:800}
+  .daygrid{display:grid;grid-template-columns:repeat(26,minmax(0,1fr));gap:2px;margin-top:10px}
+  @media(min-width:640px){.daygrid{gap:3px}}
+  .daygrid i{display:block;aspect-ratio:1/1;border-radius:2px;background:rgba(255,255,255,.06)}
+  .daygrid i.on{background:linear-gradient(180deg,var(--mint),var(--lime));opacity:.92}
+
+  .wage-badge{margin-top:14px;padding:10px 12px;border-radius:11px;border:1px dashed rgba(79,224,168,.28);background:rgba(79,224,168,.05);font-size:11.5px;color:var(--muted);line-height:1.5}
+  .wage-badge b{color:var(--mint-soft);font-weight:800}
+  .wage-badge:empty{display:none}
+
+  /* ---------- CTA ---------- */
+  .cta{margin:44px 0 10px;padding:28px 22px;border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(79,224,168,.07),rgba(79,224,168,.015)),var(--card);display:grid;gap:22px}
+  @media(min-width:820px){.cta{padding:34px 32px}}
+  .cta h2{margin-top:10px;font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-0.02em;line-height:1.3}
+  .cta h2 span{color:var(--mint-soft)}
+  .cta-body{margin-top:10px;color:var(--muted);font-size:14px;max-width:640px}
+  .cta-grid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(max-width:640px){.cta-grid{grid-template-columns:minmax(0,1fr)}}
+  .linkcard{position:relative;display:flex;flex-direction:column;gap:4px;padding:15px 16px;border-radius:14px;border:1px solid var(--line-2);background:rgba(255,255,255,.025);transition:.18s;padding-right:38px}
+  .linkcard.primary{border-color:rgba(79,224,168,.45);background:linear-gradient(180deg,rgba(79,224,168,.16),rgba(79,224,168,.05))}
+  @media(hover:hover){.linkcard:hover{border-color:rgba(79,224,168,.55);background:rgba(79,224,168,.08)}}
+  .lc-tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--mint)}
+  .lc-title{font-size:14.5px;font-weight:800;color:var(--ink)}
+  .lc-sub{font-size:11.5px;color:var(--muted-2);line-height:1.45}
+  .lc-arrow{position:absolute;top:13px;right:14px;font-size:14px;color:var(--mint);font-weight:800}
+
+  footer{padding:26px 0 46px;color:var(--muted-2);font-size:11.5px;line-height:1.7}
+  .footer-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><b>divfire</b><span data-i18n="brandTag">월급의 노예에서 시간의 주인으로</span></a>
+    <div class="lang" role="group" aria-label="Language / 언어">
+      <button type="button" data-lang="kr" aria-pressed="true">한국어</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript>
+    <p style="padding:16px;border:1px solid rgba(79,224,168,.4);border-radius:12px;margin-top:16px;color:#C7F8E6">
+      이 계산기는 브라우저에서 바로 계산됩니다. JavaScript를 켜면 숫자가 나타납니다. / This calculator runs in your browser. Enable JavaScript to see your numbers.
+    </p>
+  </noscript>
+
+  <section class="hero">
+    <p class="eyebrow" data-i18n="eyebrow">무료 웹툴 · divfire</p>
+    <h1 data-i18n-html="heroTitle">내 진짜 시급은<br><em>얼마일까</em></h1>
+    <p class="lede" data-i18n-html="lede">연봉을 12로 나눈 숫자는 시급이 아닙니다. <strong>야근, 출퇴근, 일 때문에 쓰는 돈</strong>까지 넣고 나면, 내 시간의 진짜 값이 보입니다.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 선택 / Calculator">
+    <button type="button" role="tab" id="tab-wage" aria-controls="panel-wage" aria-selected="true" data-tab="wage"><span class="n">01</span><span data-i18n="tabWage">진짜 시급</span></button>
+    <button type="button" role="tab" id="tab-spend" aria-controls="panel-spend" aria-selected="false" tabindex="-1" data-tab="spend"><span class="n">02</span><span data-i18n="tabSpend">소비의 시간</span></button>
+    <button type="button" role="tab" id="tab-free" aria-controls="panel-free" aria-selected="false" tabindex="-1" data-tab="free"><span class="n">03</span><span data-i18n="tabFree">시간 해방</span></button>
+  </nav>
+
+  <!-- ================= TAB 1 : TRUE HOURLY WAGE ================= -->
+  <section class="panel" id="panel-wage" role="tabpanel" aria-labelledby="tab-wage" data-active="true">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabelWage">진짜 내 시급</p>
+      <p class="vmain" id="wage-verdict" aria-live="polite"></p>
+      <p class="vsub" id="wage-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card inputs">
+        <h2 data-i18n="inputsTitle">내 조건</h2>
+
+        <div class="field">
+          <div class="field-top">
+            <span class="flabel" data-i18n="fCurrency">통화</span>
+            <div class="seg" id="currency-seg" role="group" aria-label="Currency / 통화">
+              <button type="button" data-currency="KRW" aria-pressed="true">₩ KRW</button>
+              <button type="button" data-currency="USD" aria-pressed="false">$ USD</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="in-salary" data-i18n="fSalary">연봉 (세전)</label>
+            <span class="val"><span class="cur" data-cur>₩</span><input type="text" id="in-salary" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-salary"></span>
+          </div>
+          <p class="hint" id="h-salary" data-i18n="hSalary">보너스가 매년 비슷하면 포함하세요.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <span class="flabel" data-i18n="fNetMode">실수령 추정</span>
+          </div>
+          <div class="seg wide" id="netmode-seg" role="group" aria-label="Take-home estimate / 실수령 추정">
+            <button type="button" data-mode="rate" aria-pressed="true" data-i18n="optRate">공제율로 계산</button>
+            <button type="button" data-mode="manual" aria-pressed="false" data-i18n="optManual">실수령액 직접 입력</button>
+          </div>
+        </div>
+
+        <div class="field" id="field-rate">
+          <div class="field-top">
+            <label for="in-rate" data-i18n="fRate">공제율</label>
+            <span class="out" id="out-rate">18%</span>
+          </div>
+          <input type="range" id="in-rate" min="0" max="40" step="0.5" value="18" aria-describedby="h-rate">
+          <div class="chips" id="rate-chips"></div>
+          <p class="hint" id="h-rate" data-i18n="hRate">소득세 + 4대보험 등 간이 비율</p>
+        </div>
+
+        <div class="field" id="field-manual" hidden>
+          <div class="field-top">
+            <label for="in-netmanual" data-i18n="fNetManual">연 실수령액</label>
+            <span class="val"><span class="cur" data-cur>₩</span><input type="text" id="in-netmanual" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-netmanual"></span>
+          </div>
+          <p class="hint" id="h-netmanual" data-i18n="hNetManual">급여명세서의 1년 실수령 합계</p>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="in-hours" data-i18n="fHours">주당 근무시간</label>
+            <span class="out" id="out-hours">52시간</span>
+          </div>
+          <input type="range" id="in-hours" min="10" max="100" step="1" value="52" aria-describedby="h-hours">
+          <p class="hint" id="h-hours" data-i18n="hHours">야근·잔업·주말 출근 포함</p>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="in-commute" data-i18n="fCommute">일일 출퇴근 시간 (왕복)</label>
+            <span class="out" id="out-commute">90분</span>
+          </div>
+          <input type="range" id="in-commute" min="0" max="180" step="5" value="90" aria-describedby="h-commute">
+          <p class="hint" id="h-commute" data-i18n="hCommute">주 5일 출근 기준</p>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="in-expense" data-i18n="fExpense">월 직장 관련 지출</label>
+            <span class="val"><span class="cur" data-cur>₩</span><input type="text" id="in-expense" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-expense"></span>
+          </div>
+          <p class="hint" id="h-expense" data-i18n="hExpense">점심·커피·교통·정장·경조사 등</p>
+        </div>
+      </div>
+
+      <div class="card viz">
+        <div class="viz-head">
+          <h2 data-i18n="chartWage">시급은 어디서 사라질까</h2>
+        </div>
+        <div class="bars" id="wage-bars"></div>
+
+        <div class="week-block">
+          <div class="week-top"><span data-i18n="weekTitle">일주일 168시간</span><span class="week-pct" id="week-pct"></span></div>
+          <div class="week-bar" id="week-bar"><span class="w-work"></span><span class="w-commute"></span><span class="w-rest"></span></div>
+          <div class="week-legend" id="week-legend"></div>
+          <p class="week-note" id="week-note"></p>
+        </div>
+
+        <div class="metrics" id="wage-metrics"></div>
+        <p class="assume" data-i18n="asWage">연봉은 세전 기준이며, 실수령액은 공제율 또는 직접 입력한 값을 씁니다. 직장 지출은 월 금액 × 12로 계산하고, 근무·출퇴근 시간은 연 52주, 출퇴근은 주 5일 기준입니다. 유급휴가는 따로 차감하지 않았습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 : TIME COST OF SPENDING ================= -->
+  <section class="panel" id="panel-spend" role="tabpanel" aria-labelledby="tab-spend" data-active="false">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabelSpend">소비의 시간</p>
+      <p class="vmain" id="spend-verdict" aria-live="polite"></p>
+      <p class="vsub" id="spend-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card inputs">
+        <h2 data-i18n="inputsSpend">사고 싶은 것</h2>
+        <div class="field">
+          <div class="field-top">
+            <label for="in-spend" data-i18n="fSpend">지출 금액</label>
+            <span class="val"><span class="cur" data-cur>₩</span><input type="text" id="in-spend" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-spend"></span>
+          </div>
+          <p class="hint" id="h-spend" data-i18n="hSpend">사고 싶은 것의 가격</p>
+        </div>
+        <div class="field">
+          <div class="field-top"><span class="flabel" data-i18n="presetsTitle">빠른 선택</span></div>
+          <div class="chips" id="spend-chips"></div>
+        </div>
+        <div class="wage-badge" id="spend-wage-badge"></div>
+      </div>
+
+      <div class="card viz">
+        <div class="viz-head"><h2 data-i18n="chartSpend">이 소비를 시간으로 바꾸면</h2></div>
+        <div class="daywrap">
+          <div class="day-top"><span data-i18n="day24Title">하루 24시간 기준</span><span class="day-pct" id="day-pct"></span></div>
+          <div class="daybar"><div class="dayfill" id="dayfill"></div></div>
+          <div class="dayticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+          <p class="day-note" id="day-note"></p>
+        </div>
+        <div class="metrics" id="spend-metrics"></div>
+        <p class="assume" data-i18n="asSpend">진짜 시급(1번 탭에서 계산)을 기준으로 합니다. 출근일은 하루 근무시간 + 출퇴근 시간으로 환산했습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3 : TIME FREEDOM ================= -->
+  <section class="panel" id="panel-free" role="tabpanel" aria-labelledby="tab-free" data-active="false">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabelFree">시간 해방 시뮬레이터</p>
+      <p class="vmain" id="free-verdict" aria-live="polite"></p>
+      <p class="vsub" id="free-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card inputs">
+        <h2 data-i18n="inputsFree">목표 현금흐름</h2>
+        <div class="field">
+          <div class="field-top">
+            <label for="in-cash" data-i18n="fCash">월 현금흐름 목표</label>
+            <span class="val"><span class="cur" data-cur>₩</span><input type="text" id="in-cash" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-cash"></span>
+          </div>
+          <p class="hint" id="h-cash" data-i18n="hCash">배당·이자·부업 등 일하지 않아도 들어오는 돈</p>
+        </div>
+        <div class="field">
+          <div class="field-top"><span class="flabel" data-i18n="presetsTitle">빠른 선택</span></div>
+          <div class="chips" id="cash-chips"></div>
+        </div>
+        <div class="wage-badge" id="free-wage-badge"></div>
+      </div>
+
+      <div class="card viz">
+        <div class="viz-head"><h2 data-i18n="chartFree">1년 260일의 출근 지도</h2></div>
+        <div class="meterwrap">
+          <div class="meter-top"><span data-i18n="meterLabel">완전 해방까지</span><b id="free-pct">0%</b></div>
+          <div class="meter"><span id="free-meter-fill"></span></div>
+        </div>
+        <div class="gridwrap">
+          <div class="grid-top"><span data-i18n="gridTitle">1년 출근일 260일</span><span class="grid-legend" id="grid-legend"></span></div>
+          <div class="daygrid" id="daygrid" aria-hidden="true"></div>
+        </div>
+        <div class="metrics" id="free-metrics"></div>
+        <p class="assume" data-i18n="asFree">세후 현금흐름을 진짜 시급으로 나눠 시간으로 환산합니다. 1년 52주, 주 5일 출근(260일) 기준입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta">
+    <div class="cta-head">
+      <p class="eyebrow" data-i18n="ctaEyebrow">다음 단계</p>
+      <h2 data-i18n-html="ctaTitle">시간을 되찾는 <span>다음 단계</span></h2>
+      <p class="cta-body" data-i18n="ctaBody">이 계산기는 《월급의 노예에서 시간의 주인으로》의 한 챕터에서 시작됐습니다. 책에서 구조를 읽고, 엑셀 팩으로 직접 숫자를 굴려보세요.</p>
+    </div>
+    <div class="cta-grid">
+      <a class="linkcard primary" id="cta-book" href="https://kailyrich.gumroad.com/l/owner-of-time" target="_blank" rel="noopener">
+        <span class="lc-tag">E-BOOK</span>
+        <span class="lc-title" data-i18n="lcBookT">전자책 보기</span>
+        <span class="lc-sub" data-i18n="lcBookS">《월급의 노예에서 시간의 주인으로》 영문판 · Gumroad</span>
+        <span class="lc-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="linkcard" id="cta-pack" href="https://kailyrich.gumroad.com/l/retirement-excel-pack" target="_blank" rel="noopener">
+        <span class="lc-tag">EXCEL PACK</span>
+        <span class="lc-title" data-i18n="lcPackT">은퇴 엑셀 팩</span>
+        <span class="lc-sub" data-i18n="lcPackS">직접 굴려보는 은퇴·배당 계산 시트 · Gumroad</span>
+        <span class="lc-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="linkcard" id="cta-calc" href="https://divfire-official.github.io/divfire-calc/" target="_blank" rel="noopener">
+        <span class="lc-tag">FREE TOOL</span>
+        <span class="lc-title" data-i18n="lcCalcT">은퇴자금 계산기</span>
+        <span class="lc-sub" data-i18n="lcCalcS">내 은퇴자금은 몇 살에 바닥날까 · 무료</span>
+        <span class="lc-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="linkcard" id="cta-yt" href="https://www.youtube.com/@divfire" target="_blank" rel="noopener">
+        <span class="lc-tag">YOUTUBE</span>
+        <span class="lc-title" data-i18n="lcYtT">유튜브</span>
+        <span class="lc-sub" data-i18n="lcYtS">짧은 영상으로 보는 돈과 시간의 구조</span>
+        <span class="lc-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-in">
+      <span data-i18n="footerNote">© 2026 divfire · 계산 결과는 입력한 가정에 따른 어림값이며, 세금·급여에 대한 공식 안내가 아닙니다.</span>
+      <span data-i18n="footerFree">무료 · 광고 없음 · 설치 없음 · 입력값은 이 브라우저에만 저장됩니다</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ================= 계산 엔진 (순수 함수, DOM 없음) ================= -->
+<script>
+window.DivfireSalary = (function () {
+  "use strict";
+  var WEEKS = 52, WORK_DAYS = 5;
+
+  function num(v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  /* 진짜 시급: (연 실수령 - 연 직장 지출) / (주 근무 + 주 출퇴근) x 52주 */
+  function check(o) {
+    var gross = num(o.grossAnnual);
+    var rate = clamp(num(o.deductionRate), 0, 100);
+    var netAnnual = o.netMode === 'manual' ? num(o.netAnnualManual) : gross * (1 - rate / 100);
+    var monthlyExpense = num(o.monthlyWorkExpense);
+    var annualExpense = monthlyExpense * 12;
+    var cashFromJob = Math.max(0, netAnnual - annualExpense);
+    var weeklyWork = clamp(num(o.weeklyWorkHours), 0, 168);
+    var dailyCommuteMin = clamp(num(o.dailyCommuteMin), 0, 1440);
+    var weeklyCommute = dailyCommuteMin * WORK_DAYS / 60;
+    var weeklyTotal = weeklyWork + weeklyCommute;
+    var annualWorkHours = weeklyWork * WEEKS;
+    var annualCommuteHours = weeklyCommute * WEEKS;
+    var annualTotalHours = weeklyTotal * WEEKS;
+    var dailyHours = weeklyTotal / WORK_DAYS;
+    var trueHourly = weeklyWork > 0 ? cashFromJob / (annualTotalHours || 1) : 0;
+    var netHourly = annualWorkHours > 0 ? netAnnual / annualWorkHours : 0;
+    var grossHourly = annualWorkHours > 0 ? gross / annualWorkHours : 0;
+    var status = 'ok';
+    if (weeklyWork <= 0) status = 'hours';
+    else if (netAnnual <= 0) status = 'pay';
+    else if (cashFromJob <= 0) status = 'expense';
+    return {
+      status: status, valid: status === 'ok',
+      gross: gross, rate: rate, netAnnual: netAnnual, monthlyNet: netAnnual / 12,
+      annualExpense: annualExpense, monthlyExpense: monthlyExpense, cashFromJob: cashFromJob,
+      weeklyWork: weeklyWork, weeklyCommute: weeklyCommute, weeklyTotal: weeklyTotal,
+      weeklyRest: Math.max(0, 168 - weeklyTotal),
+      annualWorkHours: annualWorkHours, annualCommuteHours: annualCommuteHours,
+      annualTotalHours: annualTotalHours, dailyHours: dailyHours,
+      trueHourly: trueHourly, netHourly: netHourly, grossHourly: grossHourly,
+      workDaysPerYear: WEEKS * WORK_DAYS
+    };
+  }
+
+  /* 소비의 시간 환산 */
+  function costInTime(amount, tv) {
+    var amt = num(amount);
+    var usable = tv && tv.valid && tv.trueHourly > 0;
+    var hours = usable ? amt / tv.trueHourly : 0;
+    return {
+      amount: amt,
+      hours: hours,
+      totalMinutes: Math.round(hours * 60),
+      workdays: usable && tv.dailyHours > 0 ? hours / tv.dailyHours : 0,
+      days24: hours / 24
+    };
+  }
+
+  /* 시간 해방: 월 현금흐름 -> 되찾는 출근 시간 */
+  function freedom(monthlyCash, tv) {
+    var cf = num(monthlyCash);
+    var usable = tv && tv.valid && tv.trueHourly > 0;
+    var annualCF = cf * 12;
+    var hours = usable ? annualCF / tv.trueHourly : 0;
+    var workdays = usable && tv.dailyHours > 0 ? hours / tv.dailyHours : 0;
+    var monthlyTarget = tv ? tv.cashFromJob / 12 : 0;
+    var ratio = monthlyTarget > 0 ? cf / monthlyTarget : 0;
+    return {
+      monthlyCash: cf, annualCF: annualCF, hours: hours, workdays: workdays,
+      monthlyTarget: monthlyTarget, remaining: Math.max(0, monthlyTarget - cf),
+      ratio: ratio, done: ratio >= 1,
+      reclaimedDays: Math.min(tv ? tv.workDaysPerYear : 0, ratio * (tv ? tv.workDaysPerYear : 0))
+    };
+  }
+
+  return { check: check, costInTime: costInTime, freedom: freedom, WEEKS: WEEKS, WORK_DAYS: WORK_DAYS };
+})();
+</script>
+
+<!-- ================= UI ================= -->
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var E = window.DivfireSalary;
+
+  /* ---- 유입 링크 ---- */
+  var LINKS = {
+    bookEN: "https://kailyrich.gumroad.com/l/owner-of-time",
+    packEN: "https://kailyrich.gumroad.com/l/retirement-excel-pack",
+    calc: "https://divfire-official.github.io/divfire-calc/",
+    youtube: { kr: "https://www.youtube.com/@divfire", en: "https://www.youtube.com/@DivfireGlobal" }
+  };
+
+  var CURRENCIES = {
+    KRW: {
+      grossAnnual: 48000000, deductionRate: 18, netAnnualManual: 39360000,
+      weeklyWorkHours: 52, dailyCommuteMin: 90, monthlyWorkExpense: 300000,
+      spendAmount: 150000, monthlyCash: 500000
+    },
+    USD: {
+      grossAnnual: 75000, deductionRate: 25, netAnnualManual: 56250,
+      weeklyWorkHours: 45, dailyCommuteMin: 50, monthlyWorkExpense: 350,
+      spendAmount: 100, monthlyCash: 500
+    }
+  };
+  var LANG_CURRENCY = { kr: 'KRW', en: 'USD' };
+
+  var PRESETS = {
+    KRW: {
+      deduct: [10, 15, 18, 25],
+      spend: [
+        { v: 4500, kr: "커피 한 잔", en: "A coffee" },
+        { v: 25000, kr: "배달음식", en: "Takeout" },
+        { v: 150000, kr: "외식", en: "Dinner out" },
+        { v: 1500000, kr: "스마트폰", en: "Smartphone" }
+      ],
+      cash: [300000, 500000, 1000000, 2000000]
+    },
+    USD: {
+      deduct: [15, 20, 25, 30],
+      spend: [
+        { v: 5, kr: "커피 한 잔", en: "A coffee" },
+        { v: 25, kr: "배달음식", en: "Takeout" },
+        { v: 100, kr: "외식", en: "Dinner out" },
+        { v: 1000, kr: "스마트폰", en: "Smartphone" }
+      ],
+      cash: [300, 500, 1000, 2000]
+    }
+  };
+
+  var I18N = {
+    kr: {
+      docTitle: "내 진짜 시급 & 시간 가치 계산기 — divfire",
+      metaDesc: "연봉·실수령·야근·출퇴근·직장 지출까지 넣어 내 진짜 시급을 계산하고, 소비를 내 인생의 시간으로 환산해 보세요. 무료 · 광고 없음 · 설치 없음.",
+      brandTag: "월급의 노예에서 시간의 주인으로",
+      eyebrow: "무료 웹툴 · divfire",
+      heroTitle: "내 진짜 시급은<br><em>얼마일까</em>",
+      lede: "연봉을 12로 나눈 숫자는 시급이 아닙니다. <strong>야근, 출퇴근, 일 때문에 쓰는 돈</strong>까지 넣고 나면, 내 시간의 진짜 값이 보입니다.",
+      tabWage: "진짜 시급", tabSpend: "소비의 시간", tabFree: "시간 해방",
+
+      vlabelWage: "진짜 내 시급",
+      vlabelSpend: "소비의 시간",
+      vlabelFree: "시간 해방 시뮬레이터",
+
+      inputsTitle: "내 조건", inputsSpend: "사고 싶은 것", inputsFree: "목표 현금흐름",
+
+      fCurrency: "통화",
+      fSalary: "연봉 (세전)", hSalary: "보너스가 매년 비슷하면 포함하세요.",
+      fNetMode: "실수령 추정",
+      optRate: "공제율로 계산", optManual: "실수령액 직접 입력",
+      fRate: "공제율", hRate: "소득세 + 4대보험 등 간이 비율",
+      fNetManual: "연 실수령액", hNetManual: "급여명세서의 1년 실수령 합계",
+      fHours: "주당 근무시간", hHours: "야근·잔업·주말 출근 포함",
+      fCommute: "일일 출퇴근 시간 (왕복)", hCommute: "주 5일 출근 기준",
+      fExpense: "월 직장 관련 지출", hExpense: "점심·커피·교통·정장·경조사 등",
+
+      hoursOut: function (v) { return v + '시간'; },
+      commuteOut: function (v) { return v + '분'; },
+
+      chartWage: "시급은 어디서 사라질까",
+      barGross: "세전 시급", barNet: "실수령 시급", barTrue: "진짜 시급",
+      weekTitle: "일주일 168시간", weekWork: "근무", weekCommute: "출퇴근", weekRest: "나머지",
+      weekNote: function (pct) { return '일주일의 <b>' + pct + '</b>를 일이 가져갑니다.'; },
+
+      kNetAnnual: "연 실수령액", kTotalHours: "1년 투입 시간", kWorkExpense: "직장 지출 (연)", kLostHourly: "사라진 시급",
+      subMonthly: function (m) { return '월 ' + m; },
+      subSplit: function (w, c) { return '근무 ' + w + ' + 출퇴근 ' + c; },
+      subLost: "세전 시급 − 진짜 시급",
+
+      wageVerdict: function (v) { return '진짜 내 시급은 <b>' + v + '</b>'; },
+      wageSub: function (o) {
+        return '세전 시급 ' + o.gross + '의 <b>' + o.pct + '</b>입니다. 1년에 일과 출퇴근에 <b>' + o.total + '</b>을 쓰고, 그중 <b>' + o.commute + '</b>은 출퇴근입니다.';
+      },
+      wageZeroVerdict: function (v) { return '일해서 남는 돈이 <b>' + v + '</b>입니다'; },
+      wageZeroSub: "직장 관련 지출이 실수령액보다 큽니다. 이 계산대로라면 일할수록 손해입니다.",
+      wageNeedHours: "주당 근무시간을 입력해 주세요",
+      wageNeedPay: "연봉 또는 실수령액을 입력해 주세요",
+      wageInvalidSub: "연봉과 주당 근무시간을 넣으면 진짜 시급이 나옵니다.",
+      asWage: "연봉은 세전 기준이며, 실수령액은 공제율 또는 직접 입력한 값을 씁니다. 직장 지출은 월 금액 × 12로 계산하고, 근무·출퇴근 시간은 연 52주, 출퇴근은 주 5일 기준입니다. 유급휴가는 따로 차감하지 않았습니다.",
+
+      fSpend: "지출 금액", hSpend: "사고 싶은 것의 가격",
+      presetsTitle: "빠른 선택",
+      chartSpend: "이 소비를 시간으로 바꾸면",
+      day24Title: "하루 24시간 기준",
+      dayNoteUnder: function (pct) { return '하루 24시간 중 <b>' + pct + '</b>를 일해야 버는 돈입니다.'; },
+      dayNoteOver: function (d) { return '하루 24시간으로는 부족합니다 — <b>' + d + '</b>치.'; },
+      spendVerdict: function (dur) { return '이걸 사려면 내 인생의 <b>' + dur + '</b>을 일해야 합니다'; },
+      spendSub: function (o) { return '진짜 시급 ' + o.hourly + '로 ' + o.amount + '을 버는 시간입니다. 출근 <b>' + o.days + '</b>치.'; },
+      spendZeroVerdict: "금액을 입력해 주세요",
+      spendZeroSub: "지출 금액을 넣으면 내 인생의 몇 시간인지 알려드립니다.",
+      kSpendDays: "출근일 환산", kSpendMonthly: "1년 내내 매달 산다면", kSpendWeekly: "1년 내내 매주 산다면", kSpendIncome: "연 실수령 대비",
+      subSpendDays: function (d) { return '일+출퇴근 하루 ' + d + ' 기준'; },
+      subWorkdays: function (d) { return '출근 ' + d + '치'; },
+      subSpendIncome: function (net) { return '연 실수령 ' + net; },
+      asSpend: "진짜 시급(1번 탭에서 계산)을 기준으로 합니다. 출근일은 하루 근무시간 + 출퇴근 시간으로 환산했습니다.",
+
+      fCash: "월 현금흐름 목표", hCash: "배당·이자·부업 등 일하지 않아도 들어오는 돈",
+      chartFree: "1년 260일의 출근 지도",
+      meterLabel: "완전 해방까지",
+      gridTitle: "1년 출근일 260일",
+      gridLegend: function (on, off) { return '되찾은 날 <b>' + on + '일</b> · 남은 출근 ' + off + '일'; },
+      freeVerdict: function (days) { return '매년 출근 <b>' + days + '을</b> 되찾습니다'; },
+      freeSub: function (o) { return '월 ' + o.cash + '은 1년에 <b>' + o.hours + '</b> — 출근 ' + o.days + '치입니다. 완전 해방까지 <b>' + o.pct + '</b> 왔습니다.'; },
+      freeDoneVerdict: "이미 경제적으로 자유롭습니다",
+      freeDoneSub: function (o) { return '월 ' + o.cash + '이면 이 일을 그만둬도 됩니다. 1년 출근 260일을 전부 되찾았습니다.'; },
+      freeZeroVerdict: "월 현금흐름을 입력해 주세요",
+      freeZeroSub: "배당·부업으로 매달 들어오는 돈을 넣으면 1년에 되찾는 출근일을 계산합니다.",
+      needWageFirst: "먼저 '진짜 시급' 탭에서 연봉과 근무시간을 입력해 주세요",
+      needWageFirstSub: "진짜 시급이 있어야 시간으로 환산할 수 있습니다.",
+      kFreeHours: "매년 되찾는 시간", kFreeDays: "출근일 환산", kFreeLeft: "남은 목표", kFreeTarget: "완전 해방 기준",
+      subFreeHours: function (d) { return '24시간짜리 하루로 ' + d; },
+      subFreeDays: "1년 출근 260일 중",
+      subFreeLeft: "월 기준",
+      subFreeTarget: "이 일을 그만둬도 되는 월 현금흐름",
+      reached: "달성",
+      asFree: "세후 현금흐름을 진짜 시급으로 나눠 시간으로 환산합니다. 1년 52주, 주 5일 출근(260일) 기준입니다.",
+      wageBadge: function (v) { return '적용 중인 진짜 시급 <b>' + v + '</b> · 1번 탭에서 바꿉니다'; },
+
+      ctaEyebrow: "다음 단계",
+      ctaTitle: "시간을 되찾는 <span>다음 단계</span>",
+      ctaBody: "이 계산기는 《월급의 노예에서 시간의 주인으로》의 한 챕터에서 시작됐습니다. 책에서 구조를 읽고, 엑셀 팩으로 직접 숫자를 굴려보세요.",
+      lcBookT: "전자책 보기", lcBookS: "《월급의 노예에서 시간의 주인으로》 영문판 · Gumroad",
+      lcPackT: "은퇴 엑셀 팩", lcPackS: "직접 굴려보는 은퇴·배당 계산 시트 · Gumroad",
+      lcCalcT: "은퇴자금 계산기", lcCalcS: "내 은퇴자금은 몇 살에 바닥날까 · 무료",
+      lcYtT: "유튜브", lcYtS: "짧은 영상으로 보는 돈과 시간의 구조",
+      footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 어림값이며, 세금·급여에 대한 공식 안내가 아닙니다.",
+      footerFree: "무료 · 광고 없음 · 설치 없음 · 입력값은 이 브라우저에만 저장됩니다"
+    },
+
+    en: {
+      docTitle: "True Hourly Wage & Time-Value Calculator — divfire",
+      metaDesc: "Add overtime, commuting, and work expenses to see what an hour of your life really earns. Free · No ads · No install.",
+      brandTag: "From paycheck prisoner to owner of time",
+      eyebrow: "Free web tool · divfire",
+      heroTitle: "What is your<br><em>true hourly wage?</em>",
+      lede: "Your salary divided by 12 isn't what an hour of your life earns. Count <strong>overtime, commuting, and work expenses</strong> — and the real price of your time appears.",
+      tabWage: "True wage", tabSpend: "Time cost", tabFree: "Time freedom",
+
+      vlabelWage: "YOUR TRUE HOURLY WAGE",
+      vlabelSpend: "THE TIME COST",
+      vlabelFree: "TIME-FREEDOM SIMULATOR",
+
+      inputsTitle: "Your numbers", inputsSpend: "What you want to buy", inputsFree: "Target cash flow",
+
+      fCurrency: "Currency",
+      fSalary: "Gross annual salary", hSalary: "Include bonuses if they arrive every year.",
+      fNetMode: "Take-home estimate",
+      optRate: "Use a deduction rate", optManual: "Enter take-home directly",
+      fRate: "Deduction rate", hRate: "Income tax + social insurance, a rough rate",
+      fNetManual: "Annual take-home pay", hNetManual: "The sum of your paychecks for a year",
+      fHours: "Weekly work hours", hHours: "Include overtime, late nights, and weekends",
+      fCommute: "Daily commute (round trip)", hCommute: "Based on 5 office days a week",
+      fExpense: "Monthly work-related spending", hExpense: "Lunch, coffee, transit, clothes, gifts…",
+
+      hoursOut: function (v) { return v + ' hr'; },
+      commuteOut: function (v) { return v + ' min'; },
+
+      chartWage: "Where your hourly wage goes",
+      barGross: "Gross hourly", barNet: "Take-home hourly", barTrue: "True hourly",
+      weekTitle: "A 168-hour week", weekWork: "Work", weekCommute: "Commute", weekRest: "Life",
+      weekNote: function (pct) { return 'Work takes <b>' + pct + '</b> of your week.'; },
+
+      kNetAnnual: "Annual take-home", kTotalHours: "Hours given a year", kWorkExpense: "Work costs (year)", kLostHourly: "Lost per hour",
+      subMonthly: function (m) { return m + ' / mo'; },
+      subSplit: function (w, c) { return 'work ' + w + ' + commute ' + c; },
+      subLost: "gross hourly − true hourly",
+
+      wageVerdict: function (v) { return 'Your true hourly wage is <b>' + v + '</b>'; },
+      wageSub: function (o) {
+        return "That's <b>" + o.pct + "</b> of your " + o.gross + " gross hourly rate. You give <b>" + o.total + "</b> a year to work and commuting — <b>" + o.commute + "</b> of it is just getting there.";
+      },
+      wageZeroVerdict: function (v) { return 'Your work leaves you with <b>' + v + '</b>'; },
+      wageZeroSub: "Your work-related costs are larger than your take-home pay. By these numbers, working costs you money.",
+      wageNeedHours: "Enter your weekly work hours",
+      wageNeedPay: "Enter your salary or take-home pay",
+      wageInvalidSub: "A salary and weekly hours are all it takes.",
+      asWage: "Salary is gross; take-home comes from the deduction rate or your own entry. Work costs are monthly × 12. Work and commute assume 52 weeks a year and 5 office days a week. Paid leave is not subtracted separately.",
+
+      fSpend: "Purchase amount", hSpend: "Price of what you want to buy",
+      presetsTitle: "Quick picks",
+      chartSpend: "This purchase, in hours of your life",
+      day24Title: "Out of a 24-hour day",
+      dayNoteUnder: function (pct) { return 'It takes <b>' + pct + '</b> of a 24-hour day to earn this.'; },
+      dayNoteOver: function (d) { return 'More than a full day — <b>' + d + '</b> of your life.'; },
+      spendVerdict: function (dur) { return "To buy this, you'd trade <b>" + dur + "</b> of your life"; },
+      spendSub: function (o) { return 'At your true wage of ' + o.hourly + ', earning ' + o.amount + ' takes this long: <b>' + o.days + '</b> at work.'; },
+      spendZeroVerdict: "Enter an amount",
+      spendZeroSub: "Type in a price and see how many hours of your life it costs.",
+      kSpendDays: "In workdays", kSpendMonthly: "Buy it monthly for a year", kSpendWeekly: "Buy it weekly for a year", kSpendIncome: "Of annual take-home",
+      subSpendDays: function (d) { return 'at ' + d + ' a workday'; },
+      subWorkdays: function (d) { return '= ' + d + ' of work'; },
+      subSpendIncome: function (net) { return 'Take-home ' + net; },
+      asSpend: "Based on your true hourly wage from the first tab. Workdays use your daily work + commute hours.",
+
+      fCash: "Monthly cash-flow target", hCash: "Dividends, interest, side income — money that arrives without your hours",
+      chartFree: "Your 260 workdays, reclaimed",
+      meterLabel: "Toward full freedom",
+      gridTitle: "260 workdays a year",
+      gridLegend: function (on, off) { return '<b>' + on + ' days</b> reclaimed · ' + off + ' workdays left'; },
+      freeVerdict: function (days) { return 'You reclaim <b>' + days + '</b> of workdays every year'; },
+      freeSub: function (o) { return o.cash + ' a month is <b>' + o.hours + '</b> a year — <b>' + o.days + '</b> back from your desk. You are <b>' + o.pct + '</b> of the way to full freedom.'; },
+      freeDoneVerdict: "You're already financially free",
+      freeDoneSub: function (o) { return 'At ' + o.cash + ' a month, you no longer need this job. All 260 workdays are yours again.'; },
+      freeZeroVerdict: "Enter a monthly cash flow",
+      freeZeroSub: "Put in what arrives every month without your hours, and see the workdays it buys back.",
+      needWageFirst: "First enter your salary and hours on the True wage tab",
+      needWageFirstSub: "The time values need your true hourly wage first.",
+      kFreeHours: "Time reclaimed a year", kFreeDays: "In workdays", kFreeLeft: "Still needed", kFreeTarget: "Full-freedom line",
+      subFreeHours: function (d) { return '= ' + d + ' of 24-hour days'; },
+      subFreeDays: "out of 260 workdays a year",
+      subFreeLeft: "per month",
+      subFreeTarget: "monthly cash flow to quit this job",
+      reached: "Reached",
+      asFree: "After-tax cash flow divided by your true hourly wage. Based on 52 weeks and 5 workdays a week (260 days).",
+      wageBadge: function (v) { return 'Using your true wage of <b>' + v + '</b> · change it on tab 1'; },
+
+      ctaEyebrow: "NEXT STEP",
+      ctaTitle: "The next step to <span>owning your time</span>",
+      ctaBody: "This calculator grew out of a chapter in From Paycheck Prisoner to Owner of Time. Read the structure in the book, then run your own numbers in the Excel pack.",
+      lcBookT: "Read the book", lcBookS: "From Paycheck Prisoner to Owner of Time · Gumroad",
+      lcPackT: "Retirement Excel pack", lcPackS: "Retirement and dividend models you can edit · Gumroad",
+      lcCalcT: "Retirement calculator", lcCalcS: "When does your nest egg run out? · Free",
+      lcYtT: "YouTube", lcYtS: "Money and time, in short videos",
+      footerNote: "© 2026 divfire · Estimates based on the assumptions you enter — not tax or payroll advice.",
+      footerFree: "Free · No ads · No install · Your inputs stay in this browser"
+    }
+  };
+
+  /* ---------------- 숫자 포맷 ---------------- */
+  function groupNum(s) { return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function fmtMoney(v, cur, dec) {
+    dec = dec || 0;
+    if (!isFinite(v)) v = 0;
+    var neg = v < 0; v = Math.abs(v);
+    var parts = v.toFixed(dec).split('.');
+    var s = groupNum(parts[0]) + (parts[1] ? '.' + parts[1] : '');
+    return (neg ? '−' : '') + (cur === 'KRW' ? '₩' : '$') + s;
+  }
+  function fmtHourly(v, cur) { return fmtMoney(v, cur, cur === 'USD' ? 2 : 0); }
+  function hourlyDiff(g, t, cur) {
+    var d = cur === 'USD' ? 2 : 0, p = Math.pow(10, d);
+    return Math.max(0, Math.round(g * p) - Math.round(t * p)) / p;
+  }
+  function fmtNum(n) {
+    var r = Math.round(n * 10) / 10;
+    var s = (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(1);
+    var p = s.split('.'); p[0] = groupNum(p[0]); return p.join('.');
+  }
+  function fmtPct(x) {
+    if (!isFinite(x)) return '0%';
+    var r = Math.round(x * 10) / 10;
+    return (Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : r.toFixed(1)) + '%';
+  }
+  function fmtDuration(h, lg) {
+    var m = Math.max(0, Math.round(h * 60));
+    var d = Math.floor(m / 1440); m -= d * 1440;
+    var hh = Math.floor(m / 60); var mm = m % 60;
+    if (lg === 'en') {
+      if (d > 0) return d + (d === 1 ? ' day ' : ' days ') + hh + ' hr' + (mm > 0 ? ' ' + mm + ' min' : '');
+      if (hh > 0) return hh + ' hr' + (mm > 0 ? ' ' + mm + ' min' : '');
+      return mm + ' min';
+    }
+    if (d > 0) return d + '일 ' + hh + '시간' + (mm > 0 ? ' ' + mm + '분' : '');
+    if (hh > 0) return hh + '시간' + (mm > 0 ? ' ' + mm + '분' : '');
+    return mm + '분';
+  }
+  function fmtHours(h, lg) {
+    if (!isFinite(h) || h <= 0) return lg === 'en' ? '0 hr' : '0시간';
+    if (h < 1) return fmtDuration(h, lg);
+    return groupNum(Math.round(h)) + (lg === 'en' ? ' hr' : '시간');
+  }
+  function fmtDays(d, lg) {
+    if (!isFinite(d) || d <= 0) return lg === 'en' ? '0 days' : '0일';
+    var n = fmtNum(d);
+    if (lg === 'en') {
+      var r = Math.round(d * 10) / 10;
+      return n + (Math.abs(r - 1) < 1e-9 ? ' day' : ' days');
+    }
+    return n + '일';
+  }
+  function fmtCompact(v, cur) {
+    if (cur === 'KRW' && v >= 10000) return '₩' + fmtNum(v / 10000) + '만';
+    return fmtMoney(v, cur, 0);
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function metric(k, v, s, cls) {
+    return '<div class="metric"><div class="k">' + esc(k) + '</div><div class="v ' + (cls || '') + '">' + esc(v) + '</div><div class="s">' + esc(s) + '</div></div>';
+  }
+
+  /* ---------------- 상태 ---------------- */
+  var KEY = 'divfire-salary-check:v1:';
+  var lang = 'kr';
+  var states = { kr: null, en: null };
+
+  function defaultState(lg) {
+    var cur = LANG_CURRENCY[lg];
+    var p = CURRENCIES[cur];
+    return {
+      currency: cur, netMode: 'rate',
+      grossAnnual: p.grossAnnual, deductionRate: p.deductionRate, netAnnualManual: p.netAnnualManual,
+      weeklyWorkHours: p.weeklyWorkHours, dailyCommuteMin: p.dailyCommuteMin,
+      monthlyWorkExpense: p.monthlyWorkExpense, spendAmount: p.spendAmount, monthlyCash: p.monthlyCash
+    };
+  }
+  function clampNum(v, lo, hi, dflt) { v = Number(v); if (!isFinite(v)) return dflt; return Math.min(hi, Math.max(lo, v)); }
+  function loadState(lg) {
+    var s = defaultState(lg);
+    try {
+      var raw = localStorage.getItem(KEY + lg);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (o.currency === 'KRW' || o.currency === 'USD') s.currency = o.currency;
+          if (o.netMode === 'rate' || o.netMode === 'manual') s.netMode = o.netMode;
+          s.grossAnnual = clampNum(o.grossAnnual, 0, 9999999999999, s.grossAnnual);
+          s.deductionRate = clampNum(o.deductionRate, 0, 40, s.deductionRate);
+          s.netAnnualManual = clampNum(o.netAnnualManual, 0, 9999999999999, s.netAnnualManual);
+          s.monthlyWorkExpense = clampNum(o.monthlyWorkExpense, 0, 9999999999999, s.monthlyWorkExpense);
+          s.spendAmount = clampNum(o.spendAmount, 0, 9999999999999, s.spendAmount);
+          s.monthlyCash = clampNum(o.monthlyCash, 0, 9999999999999, s.monthlyCash);
+          s.weeklyWorkHours = clampNum(o.weeklyWorkHours, 10, 100, s.weeklyWorkHours);
+          s.dailyCommuteMin = clampNum(o.dailyCommuteMin, 0, 180, s.dailyCommuteMin);
+        }
+      }
+    } catch (e) {}
+    return s;
+  }
+  function saveState() {
+    try { localStorage.setItem(KEY + lang, JSON.stringify(states[lang])); } catch (e) {}
+  }
+
+  /* ---------------- 입력 동기화 ---------------- */
+  function setMoneyInput(sel, v) {
+    var el = $(sel);
+    if (el) el.value = v ? groupNum(String(Math.round(v))) : '';
+  }
+  function setRangeFill(el) {
+    var min = Number(el.min), max = Number(el.max), v = Number(el.value);
+    var p = max > min ? (v - min) / (max - min) * 100 : 0;
+    el.style.setProperty('--p', p + '%');
+  }
+  function setMoney(el, v) { if (el) el.value = v ? groupNum(String(Math.round(v))) : ''; }
+
+  function syncInputsFromState() {
+    var st = states[lang];
+    setMoneyInput('#in-salary', st.grossAnnual);
+    setMoneyInput('#in-netmanual', st.netAnnualManual);
+    setMoneyInput('#in-expense', st.monthlyWorkExpense);
+    setMoneyInput('#in-spend', st.spendAmount);
+    setMoneyInput('#in-cash', st.monthlyCash);
+    $('#in-rate').value = st.deductionRate;
+    $('#in-hours').value = st.weeklyWorkHours;
+    $('#in-commute').value = st.dailyCommuteMin;
+    setRangeFill($('#in-rate')); setRangeFill($('#in-hours')); setRangeFill($('#in-commute'));
+    $$('#currency-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-currency') === st.currency));
+    });
+    $$('#netmode-seg button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === st.netMode));
+    });
+    var sym = st.currency === 'KRW' ? '₩' : '$';
+    $$('[data-cur]').forEach(function (el) { el.textContent = sym; });
+    toggleModeFields(st);
+  }
+  function toggleModeFields(st) {
+    $('#field-rate').hidden = st.netMode !== 'rate';
+    $('#field-manual').hidden = st.netMode !== 'manual';
+  }
+
+  function buildChips() {
+    var st = states[lang], cur = st.currency, p = PRESETS[cur];
+    $('#rate-chips').innerHTML = p.deduct.map(function (v) {
+      return '<button type="button" class="chip" data-rate="' + v + '">' + v + '%</button>';
+    }).join('');
+    $('#spend-chips').innerHTML = p.spend.map(function (it) {
+      return '<button type="button" class="chip" data-spend="' + it.v + '">' + esc(it[lang]) + ' <b>' + esc(fmtMoney(it.v, cur, 0)) + '</b></button>';
+    }).join('');
+    $('#cash-chips').innerHTML = p.cash.map(function (v) {
+      return '<button type="button" class="chip" data-cash="' + v + '">' + esc(fmtCompact(v, cur)) + '</button>';
+    }).join('');
+  }
+  function highlightChips(st) {
+    $$('#rate-chips .chip').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-rate')) === Number(st.deductionRate)); });
+    $$('#spend-chips .chip').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-spend')) === Number(st.spendAmount)); });
+    $$('#cash-chips .chip').forEach(function (b) { b.classList.toggle('is-active', Number(b.getAttribute('data-cash')) === Number(st.monthlyCash)); });
+  }
+
+  /* ---------------- 렌더 ---------------- */
+  function updateOutLabels(st) {
+    var T = I18N[lang];
+    $('#out-rate').textContent = st.deductionRate + '%';
+    $('#out-hours').textContent = T.hoursOut(st.weeklyWorkHours);
+    $('#out-commute').textContent = T.commuteOut(st.dailyCommuteMin);
+  }
+
+  function barItem(cls, label, val, widthPct, extra) {
+    return '<div class="bar-item"><div class="bar-top"><span class="bar-label">' + esc(label) + '</span><span class="bar-val">' + esc(val) + (extra || '') + '</span></div>' +
+      '<div class="bar ' + cls + '"><span style="width:' + Math.max(0, Math.min(100, widthPct)).toFixed(1) + '%"></span></div></div>';
+  }
+
+  function renderWage(st, tv, T, cur) {
+    var vmain = $('#wage-verdict'), vsub = $('#wage-sub');
+    if (tv.status === 'hours') { vmain.textContent = T.wageNeedHours; vsub.textContent = T.wageInvalidSub; }
+    else if (tv.status === 'pay') { vmain.textContent = T.wageNeedPay; vsub.textContent = T.wageInvalidSub; }
+    else if (tv.status === 'expense') { vmain.innerHTML = T.wageZeroVerdict(fmtMoney(0, cur, 0)); vsub.textContent = T.wageZeroSub; }
+    else {
+      vmain.innerHTML = T.wageVerdict(fmtHourly(tv.trueHourly, cur));
+      vsub.innerHTML = T.wageSub({
+        gross: fmtHourly(tv.grossHourly, cur),
+        pct: fmtPct(tv.grossHourly > 0 ? tv.trueHourly / tv.grossHourly * 100 : 0),
+        total: fmtHours(tv.annualTotalHours, lang),
+        commute: fmtHours(tv.annualCommuteHours, lang)
+      });
+    }
+
+    var max = Math.max(tv.grossHourly, tv.netHourly, tv.trueHourly, 0);
+    var lostPct = tv.grossHourly > 0 ? (1 - tv.trueHourly / tv.grossHourly) * 100 : 0;
+    var html = '';
+    html += barItem('gross', T.barGross, fmtHourly(tv.grossHourly, cur), max > 0 ? tv.grossHourly / max * 100 : 0);
+    html += barItem('net', T.barNet, fmtHourly(tv.netHourly, cur), max > 0 ? tv.netHourly / max * 100 : 0);
+    html += barItem('true', T.barTrue, fmtHourly(tv.trueHourly, cur), max > 0 ? tv.trueHourly / max * 100 : 0,
+      lostPct > 0.05 ? '<span class="bar-delta">−' + fmtPct(lostPct) + '</span>' : '');
+    $('#wage-bars').innerHTML = html;
+
+    var pW = tv.weeklyWork / 168 * 100, pC = tv.weeklyCommute / 168 * 100, pR = tv.weeklyRest / 168 * 100;
+    var pctWork = tv.weeklyTotal / 168 * 100;
+    $('#week-pct').textContent = fmtPct(pctWork);
+    $('#week-bar').innerHTML = '<span class="w-work" style="width:' + pW.toFixed(2) + '%"></span>' +
+      '<span class="w-commute" style="width:' + pC.toFixed(2) + '%"></span>' +
+      '<span class="w-rest" style="width:' + pR.toFixed(2) + '%"></span>';
+    $('#week-legend').innerHTML =
+      '<span><i class="sw work"></i>' + esc(T.weekWork) + ' <b>' + esc(fmtDuration(tv.weeklyWork, lang)) + '</b></span>' +
+      '<span><i class="sw commute"></i>' + esc(T.weekCommute) + ' <b>' + esc(fmtDuration(tv.weeklyCommute, lang)) + '</b></span>' +
+      '<span><i class="sw rest"></i>' + esc(T.weekRest) + ' <b>' + esc(fmtDuration(tv.weeklyRest, lang)) + '</b></span>';
+    $('#week-note').innerHTML = T.weekNote(fmtPct(pctWork));
+
+    var m = '';
+    m += metric(T.kNetAnnual, fmtMoney(tv.netAnnual, cur, 0), T.subMonthly(fmtMoney(tv.monthlyNet, cur, 0)), 'mint');
+    m += metric(T.kTotalHours, fmtHours(tv.annualTotalHours, lang), T.subSplit(fmtHours(tv.annualWorkHours, lang), fmtHours(tv.annualCommuteHours, lang)), '');
+    m += metric(T.kWorkExpense, fmtMoney(tv.annualExpense, cur, 0), T.subMonthly(fmtMoney(tv.monthlyExpense, cur, 0)), '');
+    m += metric(T.kLostHourly, fmtHourly(hourlyDiff(tv.grossHourly, tv.trueHourly, cur), cur), T.subLost, 'coral');
+    $('#wage-metrics').innerHTML = m;
+  }
+
+  function renderSpend(st, tv, T, cur) {
+    var vmain = $('#spend-verdict'), vsub = $('#spend-sub');
+    var usable = tv.valid && tv.trueHourly > 0;
+    var amount = Math.max(0, Number(st.spendAmount) || 0);
+    if (!usable) {
+      vmain.textContent = T.needWageFirst; vsub.textContent = T.needWageFirstSub;
+    } else if (amount <= 0) {
+      vmain.textContent = T.spendZeroVerdict; vsub.textContent = T.spendZeroSub;
+    } else {
+      var c = E.costInTime(amount, tv);
+      vmain.innerHTML = T.spendVerdict(fmtDuration(c.hours, lang));
+      vsub.innerHTML = T.spendSub({ hourly: fmtHourly(tv.trueHourly, cur), amount: fmtMoney(amount, cur, 0), days: fmtDays(c.workdays, lang) });
+    }
+
+    var c2 = E.costInTime(amount, tv);
+    var frac = usable ? Math.min(1, c2.hours / 24) : 0;
+    $('#dayfill').style.width = (frac * 100).toFixed(1) + '%';
+    if (usable && amount > 0) {
+      if (c2.hours <= 24) {
+        var dp = fmtPct(c2.hours / 24 * 100);
+        $('#day-pct').textContent = dp;
+        $('#day-note').innerHTML = T.dayNoteUnder(dp);
+      } else {
+        $('#day-pct').textContent = '24h+';
+        $('#day-note').innerHTML = T.dayNoteOver(fmtDays(c2.days24, lang));
+      }
+    } else {
+      $('#day-pct').textContent = '0%';
+      $('#day-note').textContent = '';
+    }
+
+    var m = '';
+    if (usable && amount > 0) {
+      var yearM = E.costInTime(amount * 12, tv), yearW = E.costInTime(amount * 52, tv);
+      m += metric(T.kSpendDays, fmtDays(c2.workdays, lang), T.subSpendDays(fmtDuration(tv.dailyHours, lang)), 'mint');
+      m += metric(T.kSpendMonthly, fmtHours(yearM.hours, lang), T.subWorkdays(fmtDays(yearM.workdays, lang)), '');
+      m += metric(T.kSpendWeekly, fmtHours(yearW.hours, lang), T.subWorkdays(fmtDays(yearW.workdays, lang)), '');
+      m += metric(T.kSpendIncome, fmtPct(tv.netAnnual > 0 ? amount / tv.netAnnual * 100 : 0), T.subSpendIncome(fmtMoney(tv.netAnnual, cur, 0)), 'coral');
+    } else {
+      m += metric(T.kSpendDays, '—', T.subSpendDays(fmtDuration(tv.dailyHours, lang)), 'mint');
+      m += metric(T.kSpendMonthly, '—', '', '');
+      m += metric(T.kSpendWeekly, '—', '', '');
+      m += metric(T.kSpendIncome, '—', T.subSpendIncome(fmtMoney(tv.netAnnual, cur, 0)), 'coral');
+    }
+    $('#spend-metrics').innerHTML = m;
+    $('#spend-wage-badge').innerHTML = usable ? T.wageBadge(fmtHourly(tv.trueHourly, cur)) : '';
+  }
+
+  function renderFree(st, tv, T, cur) {
+    var vmain = $('#free-verdict'), vsub = $('#free-sub');
+    var usable = tv.valid && tv.trueHourly > 0;
+    var cash = Math.max(0, Number(st.monthlyCash) || 0);
+    var f = E.freedom(cash, tv);
+    if (!usable) {
+      vmain.textContent = T.needWageFirst; vsub.textContent = T.needWageFirstSub;
+      $('#free-wage-badge').innerHTML = '';
+    } else {
+      $('#free-wage-badge').innerHTML = T.wageBadge(fmtHourly(tv.trueHourly, cur));
+      if (cash <= 0) { vmain.textContent = T.freeZeroVerdict; vsub.textContent = T.freeZeroSub; }
+      else if (f.done) {
+        vmain.innerHTML = T.freeDoneVerdict;
+        vsub.innerHTML = T.freeDoneSub({ cash: fmtMoney(cash, cur, 0) });
+      } else {
+        vmain.innerHTML = T.freeVerdict(fmtDays(f.workdays, lang));
+        vsub.innerHTML = T.freeSub({ cash: fmtMoney(cash, cur, 0), hours: fmtHours(f.hours, lang), days: fmtDays(f.workdays, lang), pct: fmtPct(f.ratio * 100) });
+      }
+    }
+    var ratioClamped = usable ? Math.min(1, Math.max(0, f.ratio)) : 0;
+    var shownDays = usable ? Math.min(tv.workDaysPerYear, Math.max(0, Math.round(f.reclaimedDays))) : 0;
+    $('#free-pct').textContent = fmtPct(ratioClamped * 100);
+    $('#free-meter-fill').style.width = (ratioClamped * 100).toFixed(1) + '%';
+    var cells = '';
+    for (var i = 0; i < 260; i++) cells += '<i' + (i < shownDays ? ' class="on"' : '') + '></i>';
+    $('#daygrid').innerHTML = cells;
+    $('#grid-legend').innerHTML = T.gridLegend(shownDays, 260 - shownDays);
+
+    var m = '';
+    if (usable && cash > 0) {
+      m += metric(T.kFreeHours, fmtHours(f.hours, lang), T.subFreeHours(fmtDays(f.hours / 24, lang)), 'mint');
+      m += metric(T.kFreeDays, fmtDays(f.workdays, lang), T.subFreeDays, '');
+      m += metric(T.kFreeLeft, f.done ? T.reached : fmtMoney(f.remaining, cur, 0), T.subFreeLeft, f.done ? 'mint' : 'coral');
+      m += metric(T.kFreeTarget, fmtMoney(f.monthlyTarget, cur, 0), T.subFreeTarget, '');
+    } else {
+      m += metric(T.kFreeHours, '—', '', 'mint');
+      m += metric(T.kFreeDays, '—', T.subFreeDays, '');
+      m += metric(T.kFreeLeft, '—', T.subFreeLeft, 'coral');
+      m += metric(T.kFreeTarget, fmtMoney(f.monthlyTarget, cur, 0), T.subFreeTarget, '');
+    }
+    $('#free-metrics').innerHTML = m;
+  }
+
+  function renderAll() {
+    var st = states[lang], T = I18N[lang], cur = st.currency;
+    var tv = E.check(st);
+    updateOutLabels(st);
+    toggleModeFields(st);
+    renderWage(st, tv, T, cur);
+    renderSpend(st, tv, T, cur);
+    renderFree(st, tv, T, cur);
+    highlightChips(st);
+    saveState();
+  }
+
+  /* ---------------- 언어 ---------------- */
+  function applyLinks() {
+    var map = { 'cta-book': LINKS.bookEN, 'cta-pack': LINKS.packEN, 'cta-calc': LINKS.calc, 'cta-yt': LINKS.youtube[lang] || LINKS.youtube.kr };
+    Object.keys(map).forEach(function (id) {
+      var el = $('#' + id);
+      if (el) el.setAttribute('href', map[id]);
+    });
+  }
+  function setLang(lg) {
+    lang = lg;
+    try { localStorage.setItem(KEY + 'lang', lg); } catch (e) {}
+    var T = I18N[lg];
+    document.documentElement.lang = (lg === 'kr') ? 'ko' : 'en';
+    document.title = T.docTitle;
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', T.metaDesc);
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (typeof T[k] === 'string') el.textContent = T[k];
+    });
+    $$('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      if (typeof T[k] === 'string') el.innerHTML = T[k];
+    });
+    $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lg)); });
+    applyLinks();
+    buildChips();
+    syncInputsFromState();
+    renderAll();
+  }
+
+  function setCurrency(cur) {
+    var st = states[lang];
+    if (st.currency === cur) return;
+    st.currency = cur;
+    var p = CURRENCIES[cur];
+    st.grossAnnual = p.grossAnnual;
+    st.deductionRate = p.deductionRate;
+    st.netAnnualManual = p.netAnnualManual;
+    st.monthlyWorkExpense = p.monthlyWorkExpense;
+    st.spendAmount = p.spendAmount;
+    st.monthlyCash = p.monthlyCash;
+    buildChips();
+    syncInputsFromState();
+    renderAll();
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  function bindMoney(sel, key) {
+    var el = $(sel);
+    el.addEventListener('input', function () {
+      var pos = el.selectionStart != null ? el.selectionStart : el.value.length;
+      var before = el.value.slice(0, pos).replace(/\D/g, '').length;
+      var digits = el.value.replace(/\D/g, '').slice(0, 13);
+      var n = digits ? parseInt(digits, 10) : 0;
+      states[lang][key] = isFinite(n) ? n : 0;
+      var fmt = digits ? groupNum(digits) : '';
+      el.value = fmt;
+      if (document.activeElement === el) {
+        var count = 0, i = 0;
+        while (i < fmt.length && count < before) { if (/\d/.test(fmt.charAt(i))) count++; i++; }
+        try { el.setSelectionRange(i, i); } catch (e2) {}
+      }
+      renderAll();
+    });
+  }
+  function bindRange(sel, key) {
+    var el = $(sel);
+    el.addEventListener('input', function () {
+      states[lang][key] = Number(el.value);
+      setRangeFill(el);
+      renderAll();
+    });
+  }
+  function closestAttr(e, attr) {
+    var el = e.target;
+    while (el && el !== document) {
+      if (el.getAttribute && el.getAttribute(attr) != null) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function bindEvents() {
+    $$('.lang button').forEach(function (b) {
+      b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); if (l !== lang) setLang(l); });
+    });
+
+    var tabs = $$('.tabs [role="tab"]');
+    function selectTab(name, focus) {
+      tabs.forEach(function (t) {
+        var on = t.getAttribute('data-tab') === name;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      });
+      $$('.panel').forEach(function (p) { p.setAttribute('data-active', String(p.id === 'panel-' + name)); });
+    }
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () { selectTab(t.getAttribute('data-tab')); });
+      t.addEventListener('keydown', function (e) {
+        var idx = tabs.indexOf(t);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          selectTab(next.getAttribute('data-tab'), true);
+        } else if (e.key === 'Home') { e.preventDefault(); selectTab(tabs[0].getAttribute('data-tab'), true); }
+        else if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1].getAttribute('data-tab'), true); }
+      });
+    });
+
+    $$('#currency-seg button').forEach(function (b) {
+      b.addEventListener('click', function () { setCurrency(b.getAttribute('data-currency')); });
+    });
+
+    $$('#netmode-seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var st = states[lang], mode = b.getAttribute('data-mode');
+        if (st.netMode === mode) return;
+        st.netMode = mode;
+        if (mode === 'manual') {
+          st.netAnnualManual = Math.round(st.grossAnnual * (1 - st.deductionRate / 100));
+          setMoneyInput('#in-netmanual', st.netAnnualManual);
+        }
+        $$('#netmode-seg button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-mode') === mode)); });
+        toggleModeFields(st);
+        renderAll();
+      });
+    });
+
+    bindMoney('#in-salary', 'grossAnnual');
+    bindMoney('#in-netmanual', 'netAnnualManual');
+    bindMoney('#in-expense', 'monthlyWorkExpense');
+    bindMoney('#in-spend', 'spendAmount');
+    bindMoney('#in-cash', 'monthlyCash');
+    bindRange('#in-rate', 'deductionRate');
+    bindRange('#in-hours', 'weeklyWorkHours');
+    bindRange('#in-commute', 'dailyCommuteMin');
+
+    $('#rate-chips').addEventListener('click', function (e) {
+      var b = closestAttr(e, 'data-rate'); if (!b) return;
+      states[lang].deductionRate = Number(b.getAttribute('data-rate'));
+      $('#in-rate').value = states[lang].deductionRate;
+      setRangeFill($('#in-rate'));
+      renderAll();
+    });
+    $('#spend-chips').addEventListener('click', function (e) {
+      var b = closestAttr(e, 'data-spend'); if (!b) return;
+      states[lang].spendAmount = Number(b.getAttribute('data-spend'));
+      setMoney($('#in-spend'), states[lang].spendAmount);
+      renderAll();
+    });
+    $('#cash-chips').addEventListener('click', function (e) {
+      var b = closestAttr(e, 'data-cash'); if (!b) return;
+      states[lang].monthlyCash = Number(b.getAttribute('data-cash'));
+      setMoney($('#in-cash'), states[lang].monthlyCash);
+      renderAll();
+    });
+  }
+
+  /* ---------------- 시작 ---------------- */
+  function init() {
+    states.kr = loadState('kr');
+    states.en = loadState('en');
+    var q = '';
+    try { q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase(); } catch (e) {}
+    var saved = '';
+    try { saved = localStorage.getItem(KEY + 'lang') || ''; } catch (e) {}
+    lang = (q === 'en' || q === 'kr') ? q : ((saved === 'en' || saved === 'kr') ? saved : 'kr');
+    bindEvents();
+    setLang(lang);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
