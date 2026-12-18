@@ -82,6 +82,12 @@
   .tabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(79,224,168,.18),rgba(79,224,168,.05));border-color:rgba(79,224,168,.5);color:var(--mint-soft)}
   .tabs button[aria-selected="true"] .n{color:var(--mint)}
 
+  @media(max-width:430px){
+    .tabs{gap:6px}
+    .tabs button{padding:10px 11px;gap:6px;font-size:13px}
+    .tabs button .n{font-size:10px}
+  }
+
   /* ---------- panels & cards ---------- */
   .panel{display:none;padding:18px 0 10px;animation:fade .28s ease}
   .panel[data-active="true"]{display:block}
@@ -812,7 +818,7 @@ window.DivfireSalary = (function () {
       needWageFirst: "First enter your salary and hours on the True wage tab",
       needWageFirstSub: "The time values need your true hourly wage first.",
       kFreeHours: "Time reclaimed a year", kFreeDays: "In workdays", kFreeLeft: "Still needed", kFreeTarget: "Full-freedom line",
-      subFreeHours: function (d) { return '= ' + d + ' of 24-hour days'; },
+      subFreeHours: function (d) { return '= ' + d + ' at 24 hr a day'; },
       subFreeDays: "out of 260 workdays a year",
       subFreeLeft: "per month",
       subFreeTarget: "monthly cash flow to quit this job",
@@ -854,8 +860,15 @@ window.DivfireSalary = (function () {
   }
   function fmtPct(x) {
     if (!isFinite(x)) return '0%';
+    if (x > 0 && x < 0.1) return '<0.1%';
     var r = Math.round(x * 10) / 10;
     return (Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : r.toFixed(1)) + '%';
+  }
+  function fmtHM(h, lg) {
+    var m = Math.max(0, Math.round(h * 60));
+    var hh = Math.floor(m / 60), mm = m % 60;
+    if (lg === 'en') return hh > 0 ? (hh + ' hr' + (mm > 0 ? ' ' + mm + ' min' : '')) : (mm + ' min');
+    return hh > 0 ? (hh + '시간' + (mm > 0 ? ' ' + mm + '분' : '')) : (mm + '분');
   }
   function fmtDuration(h, lg) {
     var m = Math.max(0, Math.round(h * 60));
@@ -877,6 +890,7 @@ window.DivfireSalary = (function () {
   }
   function fmtDays(d, lg) {
     if (!isFinite(d) || d <= 0) return lg === 'en' ? '0 days' : '0일';
+    if (d < 0.1) return lg === 'en' ? '<0.1 days' : '<0.1일';
     var n = fmtNum(d);
     if (lg === 'en') {
       var r = Math.round(d * 10) / 10;
@@ -1035,9 +1049,9 @@ window.DivfireSalary = (function () {
       '<span class="w-commute" style="width:' + pC.toFixed(2) + '%"></span>' +
       '<span class="w-rest" style="width:' + pR.toFixed(2) + '%"></span>';
     $('#week-legend').innerHTML =
-      '<span><i class="sw work"></i>' + esc(T.weekWork) + ' <b>' + esc(fmtDuration(tv.weeklyWork, lang)) + '</b></span>' +
-      '<span><i class="sw commute"></i>' + esc(T.weekCommute) + ' <b>' + esc(fmtDuration(tv.weeklyCommute, lang)) + '</b></span>' +
-      '<span><i class="sw rest"></i>' + esc(T.weekRest) + ' <b>' + esc(fmtDuration(tv.weeklyRest, lang)) + '</b></span>';
+      '<span><i class="sw work"></i>' + esc(T.weekWork) + ' <b>' + esc(fmtHM(tv.weeklyWork, lang)) + '</b></span>' +
+      '<span><i class="sw commute"></i>' + esc(T.weekCommute) + ' <b>' + esc(fmtHM(tv.weeklyCommute, lang)) + '</b></span>' +
+      '<span><i class="sw rest"></i>' + esc(T.weekRest) + ' <b>' + esc(fmtHM(tv.weeklyRest, lang)) + '</b></span>';
     $('#week-note').innerHTML = T.weekNote(fmtPct(pctWork));
 
     var m = '';
@@ -1126,8 +1140,10 @@ window.DivfireSalary = (function () {
 
     var m = '';
     if (usable && cash > 0) {
-      m += metric(T.kFreeHours, fmtHours(f.hours, lang), T.subFreeHours(fmtDays(f.hours / 24, lang)), 'mint');
-      m += metric(T.kFreeDays, fmtDays(f.workdays, lang), T.subFreeDays, '');
+      var shownHours = f.done ? tv.annualTotalHours : f.hours;
+      var shownDays = f.done ? tv.workDaysPerYear : f.workdays;
+      m += metric(T.kFreeHours, fmtHours(shownHours, lang), T.subFreeHours(fmtDays(shownHours / 24, lang)), 'mint');
+      m += metric(T.kFreeDays, fmtDays(shownDays, lang), T.subFreeDays, '');
       m += metric(T.kFreeLeft, f.done ? T.reached : fmtMoney(f.remaining, cur, 0), T.subFreeLeft, f.done ? 'mint' : 'coral');
       m += metric(T.kFreeTarget, fmtMoney(f.monthlyTarget, cur, 0), T.subFreeTarget, '');
     } else {
