@@ -245,6 +245,8 @@
 
   footer{padding:26px 0 46px;color:var(--muted-2);font-size:11.5px;line-height:1.7}
   .footer-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  footer a{border-bottom:1px solid rgba(255,255,255,.12)}
+  .footer-pickle{margin-top:4px;font-size:11px}
 
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -504,6 +506,7 @@
       <span data-i18n="footerNote">© 2026 divfire · 계산 결과는 입력한 가정에 따른 어림값이며, 세금·급여에 대한 공식 안내가 아닙니다.</span>
       <span data-i18n="footerFree">무료 · 광고 없음 · 설치 없음 · 입력값은 이 브라우저에만 저장됩니다</span>
     </div>
+    <div class="footer-pickle"><a data-i18n="footerPickle" href="https://pickle.com/i/7ZQ3M67FWG2H" target="_blank" rel="noopener">이 계산기·콘텐츠를 함께 만드는 AI 비서 · 피클 시작하기 →</a></div>
   </footer>
 </main>
 
@@ -736,7 +739,8 @@ window.DivfireSalary = (function () {
       lcCalcT: "은퇴자금 계산기", lcCalcS: "내 은퇴자금은 몇 살에 바닥날까 · 무료",
       lcYtT: "유튜브", lcYtS: "짧은 영상으로 보는 돈과 시간의 구조",
       footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 어림값이며, 세금·급여에 대한 공식 안내가 아닙니다.",
-      footerFree: "무료 · 광고 없음 · 설치 없음 · 입력값은 이 브라우저에만 저장됩니다"
+      footerFree: "무료 · 광고 없음 · 설치 없음 · 입력값은 이 브라우저에만 저장됩니다",
+      footerPickle: "이 계산기·콘텐츠를 함께 만드는 AI 비서 · 피클 시작하기 →"
     },
 
     en: {
@@ -834,7 +838,8 @@ window.DivfireSalary = (function () {
       lcCalcT: "Retirement calculator", lcCalcS: "When does your nest egg run out? · Free",
       lcYtT: "YouTube", lcYtS: "Money and time, in short videos",
       footerNote: "© 2026 divfire · Estimates based on the assumptions you enter — not tax or payroll advice.",
-      footerFree: "Free · No ads · No install · Your inputs stay in this browser"
+      footerFree: "Free · No ads · No install · Your inputs stay in this browser",
+      footerPickle: "Built & automated with Pickle AI · Try Pickle →"
     }
   };
 
